@@ -10,7 +10,8 @@ const Sidebar = ({
   mouseCoords ,
   baseMap,
   CapacityData,
-  summaryData
+  summaryData,
+  summaryError,
 }) => {
 
   const [showBaseMap, setShowBaseMap] = useState(false);
@@ -22,10 +23,11 @@ const Sidebar = ({
   const layers = [
     "Solar:upneda",
     "Solar:solar",
-    "Solar:BIO ENERGY PROJECTS 2024",
-    "Solar:GeoTagged Solar Power Plants V3",
-    "Solar:ON GRID SOLAR POWER PLANT 2024",
-    "Solar:SMART SOLAR STREET LIGHT 2024",
+    "Solar:BIO ENERGY PROJECTS_2024",
+    "Solar:GeoTagged_Solar_Power_Plants_V3",
+    "Solar:ON GRID SOLAR POWER PLANT_2024",
+    // "Solar:Smart Solar Street Light 2024",
+     "Solar:SOLAR HIGH MAST_2024",
      "Solar:offgrid solar plant"
   ];
 
@@ -54,6 +56,9 @@ const valueStyle = {
   fontWeight: "bold",
   color: "#062f5e"
 };
+
+const formatMetric = (value) =>
+  value === null || value === undefined ? "N/A" : Number(value).toFixed(3);
 
 
 
@@ -210,47 +215,53 @@ justifyContent: "space-between", // 🔥 pushes arrow right
   marginTop: "10px"
 }}>
 
+  {summaryError && (
+    <div role="alert" style={{ gridColumn: "1 / -1", color: "#ffd1d1" }}>
+      {summaryError}
+    </div>
+  )}
+
   <div style={gridStyle}>
 
 {/* UPNEDA */}
   <div style={cardStyle}>
     <div style={labelStyle}>UPNEDA</div>
     <div style={valueStyle}>
-      {summaryData?.["Solar:upneda"] || 0}
+      {summaryData?.["Solar:upneda"] ?? "—"}
     </div>
   </div>
 
   <div style={cardStyle}>
     <div style={labelStyle}>Capacity</div>
     <div style={valueStyle}>
-      {(CapacityData?.["Solar:upneda"] || 0).toFixed(3)} KW
+      {formatMetric(CapacityData?.["Solar:upneda"])} KW
     </div>
   </div>
 <div style={cardStyle}>
     <div style={labelStyle}>Airport Panel</div>
     <div style={valueStyle}>
-      {summaryData?.["Solar:solar"] || 0}
+      {summaryData?.["Solar:solar"] ?? "—"}
     </div>
   </div>
 
   <div style={cardStyle}>
     <div style={labelStyle}>Area</div>
     <div style={valueStyle}>
-      {(CapacityData?.["Solar:solar"] || 0).toFixed(3)} sqr. mt.
+      {formatMetric(CapacityData?.["Solar:solar"])} sqr. mt.
     </div>
   </div>
   {/* BIO ENERGY */}
   <div style={cardStyle}>
     <div style={labelStyle}>Bio Energy</div>
     <div style={valueStyle}>
-      {summaryData?.["Solar:BIO ENERGY PROJECTS 2024"] || 0}
+      {summaryData?.["Solar:BIO ENERGY PROJECTS_2024"] ?? "—"}
     </div>
   </div>
 
   <div style={cardStyle}>
     <div style={labelStyle}>Capacity</div>
     <div style={valueStyle}>
-      {(CapacityData?.["Solar:BIO ENERGY PROJECTS 2024"] || 0).toFixed(3)} KW
+      {formatMetric(CapacityData?.["Solar:BIO ENERGY PROJECTS_2024"])} KW
     </div>
   </div>
 
@@ -258,14 +269,29 @@ justifyContent: "space-between", // 🔥 pushes arrow right
   <div style={cardStyle}>
     <div style={labelStyle}>Solar Power Plants</div>
     <div style={valueStyle}>
-      {summaryData?.["Solar:GeoTagged Solar Power Plants V3"] || 0}
+      {summaryData?.["Solar:GeoTagged_Solar_Power_Plants_V3"] ?? "—"}
     </div>
   </div>
 
   <div style={cardStyle}>
     <div style={labelStyle}>Capacity</div>
     <div style={valueStyle}>
-      {(CapacityData?.["Solar:GeoTagged Solar Power Plants V3"] || 0).toFixed(3)} KW
+      {formatMetric(CapacityData?.["Solar:GeoTagged_Solar_Power_Plants_V3"])} KW
+    </div>
+  </div>
+
+{/* SOLAR High Mast 2024 */}
+  <div style={cardStyle}>
+    <div style={labelStyle}>Solar High Mast</div>
+    <div style={valueStyle}>
+      {summaryData?.["Solar:SOLAR HIGH MAST_2024"] ?? "—"}
+    </div>
+  </div>
+
+  <div style={cardStyle}>
+    <div style={labelStyle}>Capacity</div>
+    <div style={valueStyle}>
+      {formatMetric(CapacityData?.["Solar:SOLAR HIGH MAST_2024"])} KW
     </div>
   </div>
 
@@ -273,14 +299,14 @@ justifyContent: "space-between", // 🔥 pushes arrow right
   <div style={cardStyle}>
     <div style={labelStyle}>On Grid Solar</div>
     <div style={valueStyle}>
-      {summaryData?.["Solar:ON GRID SOLAR POWER PLANT 2024"] || 0}
+      {summaryData?.["Solar:ON GRID SOLAR POWER PLANT_2024"] ?? "—"}
     </div>
   </div>
 
   <div style={cardStyle}>
     <div style={labelStyle}>Capacity</div>
     <div style={valueStyle}>
-      {(CapacityData?.["Solar:ON GRID SOLAR POWER PLANT 2024"] || 0).toFixed(3)} KW
+      {formatMetric(CapacityData?.["Solar:ON GRID SOLAR POWER PLANT_2024"])} KW
     </div>
   </div>
 
@@ -288,14 +314,14 @@ justifyContent: "space-between", // 🔥 pushes arrow right
   <div style={cardStyle}>
     <div style={labelStyle}>Off Grid Solar</div>
     <div style={valueStyle}>
-      {summaryData?.["Solar:offgrid solar plant"] || 0}
+      {summaryData?.["Solar:offgrid solar plant"] ?? "—"}
     </div>
   </div>
 
   <div style={cardStyle}>
     <div style={labelStyle}>Capacity</div>
     <div style={valueStyle}>
-      {(CapacityData?.["Solar:offgrid solar plant"] || 0).toFixed(3)} KW
+      {formatMetric(CapacityData?.["Solar:offgrid solar plant"])} KW
     </div>
   </div>
 

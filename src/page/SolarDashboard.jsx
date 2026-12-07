@@ -5,7 +5,7 @@ import Sidebar from "../components/Sidebar";
 import MapView from "../components/MapView";
 import DataTable from "../components/DataTable";
 import Footer from "../components/Footer";
-
+import config from "../config";
 
 const SolarDashboard = () => {
   const [selectedLayer, setSelectedLayer] = useState("Solar:upneda");
@@ -17,85 +17,38 @@ const SolarDashboard = () => {
   const [summaryData, setSummaryData] = useState({});
 const [CapacityData, setCapacityData] = useState({});
 const [selectedFeatureId, setSelectedFeatureId] = useState(null);
+const [summaryError, setSummaryError] = useState("");
 
 
 useEffect(() => {
-  const layers = [
-    "Solar:upneda",
-    "Solar:solar",
-    "Solar:BIO ENERGY PROJECTS 2024",
-    "Solar:GeoTagged Solar Power Plants V3",
-    "Solar:ON GRID SOLAR POWER PLANT 2024",
-    "Solar:SMART SOLAR STREET LIGHT 2024",
-    "Solar:offgrid solar plant"
-  ];
-
   const fetchData = async () => {
-    const countResults = {};
-    const capacityResults = {};
-
-    for (const layer of layers) {
-      try {
-        const url = `http://localhost:8080/geoserver/ows?service=WFS&request=GetFeature&typeName=${layer}&outputFormat=application/json`;
-
-        const res = await fetch(url);
-        const data = await res.json();
-
-        const features = data.features || [];
-
-        // ✅ COUNT
-        countResults[layer] = features.length;
-
-        // ✅ CAPACITY SUM
-      let totalCap = 0;
-
-features.forEach(f => {
-  const props = f.properties || {};
-
-  let cap = 0;
-
-  // 🔥 LAYER-WISE FIX
-  if (layer === "Solar:BIO ENERGY PROJECTS 2024" ) {
-    cap = props["capacity o"];   // ✔ your actual column
-  }
-  else if (layer === "Solar:offgrid solar plant") {
-    cap = props["capacity o"];   // ✔ your actual column
-  }
-  else if (layer === "Solar:GeoTagged Solar Power Plants V3") {
-    cap = props["capacity (in kW)"]|| props.capacity;     // adjust if needed
-  }
-  else if (layer === "Solar:ON GRID SOLAR POWER PLANT 2024") {
-    cap = props["Capacity of Plant (KW)"] || props.capacity;
-  }
-  else if (layer === "Solar:solar") {
-    cap = props["area (sqr. mt.)"] || props.area;
-  }
-  else {
-    cap =
-    props["Capacity of Plant (KW)"] ||
-    props["Capacity (in kW)"] ||
-     props["capacity o"] ||
-      props.capacity ||
-      props.capacity_mw ||
-      props.cap_mw ||
-      props.capacity_kw ||
-       props["area (sqr. mt.)"] ||
-      0;
-  }
-
-  // ✅ safe number conversion
-  totalCap += Number(cap) || 0;
-});
-        capacityResults[layer] = totalCap;
-
-      } catch (err) {
-        countResults[layer] = 0;
-        capacityResults[layer] = 0;
+    try {
+      const response = await fetch(`${config.API_BASE_URL}/solar/summary`);
+      if (!response.ok) {
+        throw new Error(`Solar summary request failed (${response.status})`);
       }
-    }
 
-    setSummaryData(countResults);
-    setCapacityData(capacityResults);
+      const { layers } = await response.json();
+      if (!Array.isArray(layers)) {
+        throw new Error("Solar summary response is invalid");
+      }
+
+      const countResults = {};
+      const metricResults = {};
+      for (const item of layers) {
+        countResults[item.layer] = item.count;
+        metricResults[item.layer] = item.total;
+      }
+
+      setSummaryData(countResults);
+      setCapacityData(metricResults);
+      setSummaryError("");
+    } catch (error) {
+      console.error("Solar summary request failed:", error);
+      setSummaryData({});
+      setCapacityData({});
+      setSummaryError("Solar summary is unavailable. Check the API and GeoServer connection.");
+    }
   };
 
   fetchData();
@@ -122,6 +75,7 @@ features.forEach(f => {
   totalCount={totalCount} 
   CapacityData={CapacityData} 
   summaryData={summaryData}
+  summaryError={summaryError}
    // ✅ ADD THIS
 />
 
@@ -132,7 +86,6 @@ features.forEach(f => {
           setTableData={setTableData}
           setMouseCoords={setMouseCoords}
           setTotalCount={setTotalCount}
-          setCapacityData={setCapacityData}
           selectedFeatureId={selectedFeatureId}
   setSelectedFeatureId={setSelectedFeatureId}
 
